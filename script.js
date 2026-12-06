@@ -17,12 +17,17 @@ let topoSheets = [];
 let topoSheetsLoaded = false;
 let deferredInstallPrompt = null;
 let appInstalled = false;
-const APP_VERSION = '6';
+let bottomFieldsDirty = false;
+const APP_VERSION = '8';
 
 const EXAMPLES = {
     DD: {
         lat: 'Example: -39.283028',
         lon: 'Example: 176.379317'
+    },
+    DMD: {
+        lat: 'Example: 39 16.9817 S',
+        lon: 'Example: 176 22.7590 E'
     },
     DMS: {
         lat: 'Example: 39 16 58.9 S',
@@ -253,7 +258,20 @@ function formatDms(value, isLat) {
 
     return `${degrees}° ${minutes}' ${formatNumber(seconds, 2)}\" ${hemisphere}`;
 }
+function formatDmd(value, isLat) {
+    const hemisphere = value < 0 ? (isLat ? 'S' : 'W') : (isLat ? 'N' : 'E');
+    const absValue = Math.abs(value);
+    let degrees = Math.floor(absValue);
+    let minutes = (absValue - degrees) * 60;
 
+    minutes = Math.round(minutes * 10000) / 10000;
+    if (minutes >= 60) {
+        minutes = 0;
+        degrees += 1;
+    }
+
+    return `${degrees}° ${formatNumber(minutes, 4)}' ${hemisphere}`;
+}
 function saveTopInputAsCurrentCoordinate() {
     const latRaw = document.getElementById("lat").value.trim();
     const lonRaw = document.getElementById("lon").value.trim();
@@ -335,20 +353,28 @@ function updateLatLonInputs() {
         document.getElementById("lon").value = formatNumber(currentCoordinate.lon, 6);
         return;
     }
+    if (topDisplayMode === "DMD") {
+        document.getElementById("lat").value = formatDmd(currentCoordinate.lat, true);
+        document.getElementById("lon").value = formatDmd(currentCoordinate.lon, false);
+        return;
+    }
     document.getElementById("lat").value = formatDms(currentCoordinate.lat, true);
     document.getElementById("lon").value = formatDms(currentCoordinate.lon, false);
 }
 
 function updateTopDisplay() {
     const ddButton = document.getElementById("topModeDd");
+    const dmdButton = document.getElementById("topModeDmd");
     const dmsButton = document.getElementById("topModeDms");
     const latLabel = document.getElementById("latLabel");
     const lonLabel = document.getElementById("lonLabel");
 
-    if (ddButton && dmsButton) {
+    if (ddButton && dmdButton && dmsButton) {
         ddButton.classList.toggle('active', topDisplayMode === "DD");
+        dmdButton.classList.toggle('active', topDisplayMode === "DMD");
         dmsButton.classList.toggle('active', topDisplayMode === "DMS");
         ddButton.setAttribute('aria-pressed', topDisplayMode === "DD" ? 'true' : 'false');
+        dmdButton.setAttribute('aria-pressed', topDisplayMode === "DMD" ? 'true' : 'false');
         dmsButton.setAttribute('aria-pressed', topDisplayMode === "DMS" ? 'true' : 'false');
     }
     if (latLabel) {
@@ -390,6 +416,7 @@ function clearAllValues() {
     document.getElementById('lon').value = '';
     document.getElementById('result1').value = '';
     document.getElementById('result2').value = '';
+    bottomFieldsDirty = false;
 
     setTopSyncWarning('');
     setBottomSyncWarning('');
@@ -401,7 +428,7 @@ function clearAllValues() {
 }
 
 function setTopDisplayMode(mode) {
-    if (mode !== "DD" && mode !== "DMS") return;
+    if (mode !== "DD" && mode !== "DMD" && mode !== "DMS") return;
 
     const saved = saveTopInputAsCurrentCoordinate();
     const topBothBlank = !document.getElementById("lat").value.trim() && !document.getElementById("lon").value.trim();
@@ -660,10 +687,21 @@ function resolveTopo50GridToNzTm(sheet, grid) {
 
 function setBottomDisplayMode(mode) {
     if (mode !== "NZTM" && mode !== "TOPO50") return;
+    if (mode === displayMode) return;
 
-    const saved = saveBottomInputAsCurrentCoordinate();
+    const leavingMode = displayMode;
+    let saved;
+
+    if (leavingMode === "TOPO50" && !bottomFieldsDirty) {
+        saved = currentCoordinate.lat !== null && currentCoordinate.lon !== null;
+    } else {
+        saved = saveBottomInputAsCurrentCoordinate();
+    }
+
     const bottomBothBlank = !document.getElementById("result1").value.trim() && !document.getElementById("result2").value.trim();
     displayMode = mode;
+    bottomFieldsDirty = false;
+
     if (saved) {
         setBottomSyncWarning('');
         updateDisplay();
@@ -808,6 +846,15 @@ function promptInstall() {
 
 window.addEventListener('load', async () => {
     appInstalled = isStandaloneMode();
+
+    const bottomResult1 = document.getElementById('result1');
+    const bottomResult2 = document.getElementById('result2');
+    [bottomResult1, bottomResult2].forEach(field => {
+        if (!field) return;
+        field.addEventListener('input', () => {
+            bottomFieldsDirty = true;
+        });
+    });
 
     await loadTopo50Data();
     updateTopDisplay();
