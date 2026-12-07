@@ -18,7 +18,7 @@ let topoSheetsLoaded = false;
 let deferredInstallPrompt = null;
 let appInstalled = false;
 let bottomFieldsDirty = false;
-const APP_VERSION = '8';
+const APP_VERSION = '9';
 
 const EXAMPLES = {
     DD: {
@@ -705,7 +705,6 @@ function setBottomDisplayMode(mode) {
     if (saved) {
         setBottomSyncWarning('');
         updateDisplay();
-        updateLatLonInputs();
         return;
     }
 
