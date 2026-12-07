@@ -18,7 +18,7 @@ let topoSheetsLoaded = false;
 let deferredInstallPrompt = null;
 let appInstalled = false;
 let bottomFieldsDirty = false;
-const APP_VERSION = '9';
+const APP_VERSION = '10';
 
 const EXAMPLES = {
     DD: {
