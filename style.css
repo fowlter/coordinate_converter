@@ -143,6 +143,20 @@ button:hover {
 		flex: 1;
 	}
 
+	.input-panel:has(#topModeDd) .mode-switch {
+		flex-direction: column;
+	}
+
+	.input-panel:has(#topModeDd) .mode-switch button {
+		width: 100%;
+		text-align: left;
+	}
+
+	.input-panel:has(#topModeDd) .mode-switch button + button {
+		border-left: 0;
+		border-top: 1px solid #c8ced6;
+	}
+
 	.button-row button {
 		flex: 1 1 100%;
 	}
