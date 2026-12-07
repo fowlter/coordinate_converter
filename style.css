@@ -26,6 +26,7 @@ h3 {
 	display: grid;
 	gap: 0.6rem;
 	padding: 0.9rem;
+	container-type: inline-size;
 	border: 1px solid #c8d3df;
 	border-radius: 10px;
 	background: #ffffff;
@@ -143,21 +144,34 @@ button:hover {
 		flex: 1;
 	}
 
-	.input-panel:has(#topModeDd) .mode-switch {
+	.button-row button {
+		flex: 1 1 100%;
+	}
+}
+
+.top-mode-switch {
+	flex-wrap: wrap;
+	width: 100%;
+}
+
+.top-mode-switch button {
+	flex: 1 1 12rem;
+	min-width: 0;
+	white-space: normal;
+}
+
+@container (max-width: 420px) {
+	.top-mode-switch {
 		flex-direction: column;
 	}
 
-	.input-panel:has(#topModeDd) .mode-switch button {
+	.top-mode-switch button {
 		width: 100%;
 		text-align: left;
 	}
 
-	.input-panel:has(#topModeDd) .mode-switch button + button {
+	.top-mode-switch button + button {
 		border-left: 0;
 		border-top: 1px solid #c8ced6;
-	}
-
-	.button-row button {
-		flex: 1 1 100%;
 	}
 }
