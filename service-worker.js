@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nz-coordinate-converter-v10';
+const CACHE_NAME = 'nz-coordinate-converter-v11';
 const ASSETS_TO_CACHE = [
   '.',
   'index.html',
